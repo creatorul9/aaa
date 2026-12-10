@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platformă de compost pentru trei ferme</title>
+<meta name="claude:search" content="Concept și predimensionare pentru o platformă închisă de compostare a dejecțiilor de la ferme de găini ouătoare. Pagina arată planul de situație la scară, o secțiune prin hala de proces, bilanțul de masă pe etape și un calculator cu cursoare care verifică dacă tunelurile, boxele de maturare și depozitul ajung. Desen tehnic cu zone colorate, în limba română; stație de compost, tuneluri aerate, biofiltru.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one reading column (max 900px); the two drawings span it. Look: engineering sheet,
+     condensed caps for labels, hairlines, one colour per process zone. */
+  --paper:#eef0ea; --surface:#fbfcf9; --ink:#18221d; --muted:#56625b; --line:#cdd3c9; --accent:#0b6e5f;
+  --field:#dde5d3; --concrete:#e3e6e2; --tree:#9dbd88;
+  --z-in:#a8681a;    --z-in-f:#f0dbb3;
+  --z-hot:#a8432b;   --z-hot-f:#f1c9ba;
+  --z-mat:#5f7d2a;   --z-mat-f:#d9e5b6;
+  --z-prod:#0b6e5f;  --z-prod-f:#bfe1d7; --z-prodl-f:#e2f1ec;
+  --z-air:#3f5fa8;   --z-air-f:#d2dbf1;
+  --z-water:#1f7fa8; --z-water-f:#c5e4f0;
+  --series-dm:#f47230; --series-wa:#257de0;
+  --good:#0a8f1f; --warn:#b97a00; --crit:#dc3c3d;
+  --f-display:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#101613; --surface:#18201c; --ink:#e3e9e2; --muted:#98a59d; --line:#2f3b35; --accent:#56c7ad;
+    --field:#15201a; --concrete:#222b27; --tree:#2e4a35;
+    --z-in:#e0a750;    --z-in-f:#4a3a1c;
+    --z-hot:#e58267;   --z-hot-f:#4f2b21;
+    --z-mat:#a9c76a;   --z-mat-f:#34421f;
+    --z-prod:#56c7ad;  --z-prod-f:#1c4239; --z-prodl-f:#1b2f2a;
+    --z-air:#93aae6;   --z-air-f:#27314f;
+    --z-water:#6cc0e2; --z-water-f:#1b3a48;
+    --series-dm:#e76624; --series-wa:#338ced;
+    --good:#0aac23; --warn:#fbb315; --crit:#eb6263;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#101613; --surface:#18201c; --ink:#e3e9e2; --muted:#98a59d; --line:#2f3b35; --accent:#56c7ad;
+  --field:#15201a; --concrete:#222b27; --tree:#2e4a35;
+  --z-in:#e0a750;    --z-in-f:#4a3a1c;
+  --z-hot:#e58267;   --z-hot-f:#4f2b21;
+  --z-mat:#a9c76a;   --z-mat-f:#34421f;
+  --z-prod:#56c7ad;  --z-prod-f:#1c4239; --z-prodl-f:#1b2f2a;
+  --z-air:#93aae6;   --z-air-f:#27314f;
+  --z-water:#6cc0e2; --z-water-f:#1b3a48;
+  --series-dm:#e76624; --series-wa:#338ced;
+  --good:#0aac23; --warn:#fbb315; --crit:#eb6263;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+main{max-width:900px;margin:0 auto;padding:28px 20px 72px;display:flex;flex-direction:column;gap:44px}
+section{display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,54px);letter-spacing:-.005em}
+h2{font-size:28px;padding-top:14px;border-top:2px solid var(--ink)}
+h3{font-size:19px;letter-spacing:.02em}
+p{margin:0;max-width:66ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,.mb-seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:19px;line-height:1.45}
+header{display:flex;flex-direction:column;gap:12px}
+.num{font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:14px}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tile{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.tile .k{font-family:var(--f-display);font-weight:600;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-family:var(--f-body);font-weight:600;font-size:30px;line-height:1.15}
+.tile .v small{font-size:16px;font-weight:500;color:var(--muted)}
+.tile .d{font-size:13.5px;color:var(--muted)}
+
+/* figures */
+figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.sheet{background:var(--surface);border:1px solid var(--line);overflow-x:auto;padding:10px}
+figcaption{font-size:14px;color:var(--muted);max-width:74ch}
+svg text{font-family:var(--f-display)}
+.plan{display:block;width:100%;min-width:520px;height:auto}
+.plan .site{fill:var(--field)}
+.plan .pad{fill:var(--concrete)}
+.plan .fence{fill:none;stroke:var(--muted);stroke-width:.35;stroke-dasharray:2 1}
+.plan .tree{fill:var(--tree)}
+.plan .tick{stroke:var(--muted);stroke-width:.25}
+.plan .bld{fill:var(--surface);stroke:var(--ink);stroke-width:.4}
+.plan .z-in{fill:var(--z-in-f)} .plan .z-hot{fill:var(--z-hot-f)} .plan .z-mat{fill:var(--z-mat-f)}
+.plan .z-prod{fill:var(--z-prod-f)} .plan .z-prodl{fill:var(--z-prodl-f)} .plan .z-air{fill:var(--z-air-f)}
+.plan .z-water{fill:var(--z-water-f)} .plan .z-hall{fill:var(--surface)} .plan .z-steel{fill:var(--line)}
+.plan .bld.inner{fill:var(--surface);stroke-width:.3}
+.plan .bld.phase2{fill:none;stroke-width:.3;stroke-dasharray:1 .8}
+.plan .buried{stroke-dasharray:1.2 .8}
+.hatch-air{stroke:var(--z-air);stroke-width:.5;opacity:.5}
+.hatch-air.s{stroke-width:1.2}
+.hatch-in{stroke:var(--z-in);stroke-width:.45;opacity:.45}
+.plan .wall{stroke:var(--ink);stroke-width:.3}
+.plan .door{stroke:var(--accent);stroke-width:1.2}
+.plan .openfront{stroke:var(--surface);stroke-width:.8;stroke-dasharray:1.8 1.4}
+.plan .opening{stroke:var(--surface);stroke-width:.9}
+.plan .duct{fill:none;stroke:var(--z-air);stroke-width:.9}
+.plan .flow{fill:none;stroke:var(--accent);stroke-width:1.15;stroke-linejoin:round}
+.plan .flow-rec{fill:none;stroke:var(--muted);stroke-width:.8;stroke-dasharray:2 1.4}
+.arr-flow{fill:var(--accent)} .arr-rec{fill:var(--muted)} .arr-air{fill:var(--z-air)} .arr-ink{fill:var(--ink)}
+.plan .t-zone,.plan .t-sub{fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-opacity:.78;stroke-linejoin:round}
+.plan .t-zone{font-size:3.5px;font-weight:700;letter-spacing:.05em;stroke-width:1px}
+.plan .t-zone.sm{font-size:3px}
+.plan .t-sub{font-size:2.5px;font-weight:600;stroke-width:.8px}
+.plan .t-bay{font-size:2.3px;font-weight:500;fill:var(--muted)}
+.plan .t-eq{font-size:2.2px;font-weight:600;fill:var(--ink)}
+.plan .t-letter{font-size:2.9px;font-weight:700;fill:var(--ink)}
+.plan .t-tick{font-size:2.4px;font-weight:500;fill:var(--muted)}
+.plan .mk circle{fill:var(--ink);stroke:var(--surface);stroke-width:.5}
+.plan .mk text{fill:var(--surface);font-size:3.1px;font-weight:700}
+.plan .sb-a{fill:var(--ink)} .plan .sb-b{fill:var(--surface);stroke:var(--ink);stroke-width:.2}
+
+.section{display:block;width:100%;min-width:520px;height:auto}
+.section .ground{stroke:var(--ink);stroke-width:1.2}
+.section .s-fill{stroke:none}
+.section .z-air{fill:var(--z-air-f)} .section .z-hot{fill:var(--z-hot-f)} .section .z-mat{fill:var(--z-mat-f)}
+.section .s-out{stroke:var(--ink);stroke-width:1.2}
+.section .s-wall{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.section .s-door{fill:none;stroke:var(--accent);stroke-width:3}
+.section .s-pv{fill:none;stroke:var(--z-air);stroke-width:3}
+.section .s-floor{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:3 2}
+.section .s-up{fill:none;stroke:var(--ink);stroke-width:.9}
+.section .s-air{fill:none;stroke:var(--z-air);stroke-width:1.6;stroke-linejoin:round}
+.section .s-air.dash{stroke-dasharray:4 3}
+.section .s-probe{stroke:var(--ink);stroke-width:.8}
+.section .s-probe-dot{fill:var(--ink)}
+.section .s-fan{fill:var(--surface);stroke:var(--z-air);stroke-width:1.3}
+.section .s-loader rect,.section .s-loader circle{fill:var(--muted)}
+.section .s-loader .boom{fill:none;stroke:var(--muted);stroke-width:2}
+.section .s-dim{stroke:var(--muted);stroke-width:.7}
+.section .s-t{font-size:10.5px;font-weight:500;fill:var(--ink)}
+.section .s-t.b{font-size:12px;font-weight:700}
+.section .s-t.n{fill:var(--muted)}
+.section .s-t.z{font-weight:700;letter-spacing:.06em}
+
+/* plan legend */
+.legend{list-style:none;margin:0;padding:0;columns:2 280px;column-gap:28px;font-size:14.5px;line-height:1.4}
+.legend li{break-inside:avoid;display:grid;grid-template-columns:26px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.legend .n{font-family:var(--f-display);font-weight:700;font-size:14px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center}
+.legend b{font-weight:600}
+.legend .sw{display:inline-block;width:10px;height:10px;border:1px solid var(--ink);margin-right:5px;vertical-align:baseline}
+
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);counter-reset:s}
+.steps li{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:4px;counter-increment:s;border-top:4px solid var(--c,var(--ink))}
+.steps h3::before{content:counter(s) ". "}
+.steps p{font-size:14.5px;line-height:1.45}
+
+/* mass balance chart */
+.chart{background:var(--surface);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px}
+.chart h3{font-family:var(--f-body);font-weight:600;font-size:15.5px;letter-spacing:0}
+.chart .key{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.chart .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.mb{display:flex;flex-direction:column;gap:10px}
+.mb-row{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:2px 12px;align-items:center}
+.mb-name{font-size:14px}
+.mb-bar{display:flex;align-items:center;gap:8px;min-width:0}
+.mb-track{display:flex;gap:2px;height:20px;width:calc((100% - 56px) * var(--f))}
+.mb-seg{height:20px;min-width:2px}
+.mb-seg.dm{background:var(--series-dm)}
+.mb-seg.wa{background:var(--series-wa);border-radius:0 4px 4px 0}
+.mb-val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:560px){.mb-row{grid-template-columns:1fr}}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.35;padding:6px 9px;border-radius:4px;max-width:240px;opacity:0;transition:opacity .1s}
+#tip.on{opacity:1}
+details{font-size:14.5px}
+summary{cursor:pointer;color:var(--accent);font-weight:500;width:max-content;max-width:100%}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.4}
+table.wide{min-width:620px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:var(--f-display);font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+tbody th{font-weight:600}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pick{background:var(--z-prodl-f)}
+tfoot td,tfoot th{font-weight:600;border-top:2px solid var(--ink);border-bottom:0}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.calc>div{background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:700px){.calc{grid-template-columns:1fr}}
+.farms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input[type=number]{font:inherit;font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:7px 8px;width:100%;min-width:0}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.sl span{font-size:13.5px;color:var(--muted)}
+.sl output{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:2px 0 0}
+.verdict{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.verdict .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--surface);background:currentColor;font-size:15px;font-weight:700}
+.verdict .ic b{color:var(--surface)}
+.st-good{color:var(--good)} .st-warn{color:var(--warn)} .st-crit{color:var(--crit)}
+.verdict span.txt{color:var(--ink)}
+.meter{display:flex;flex-direction:column;gap:5px}
+.meter .top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.meter .top b{font-weight:600}
+.meter .top .pc{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.meter .bar{position:relative;height:8px;border-radius:4px;overflow:hidden}
+.meter .bar::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.2}
+.meter .bar i{position:absolute;left:0;top:0;bottom:0;background:currentColor;border-radius:4px}
+.meter .sub{font-size:13px;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;padding-top:12px;border-top:1px solid var(--line)}
+.figs div{display:flex;flex-direction:column}
+.figs .k{font-size:13px;color:var(--muted)}
+.figs .v{font-size:19px;font-weight:600}
+
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:72ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px 32px}
+.two>div{display:flex;flex-direction:column;gap:8px}
+footer{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:6px}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">Concept și predimensionare · 10.12.2026</p>
+  <h1>Platformă de compost pentru trei ferme</h1>
+  <p class="lead">O singură platformă închisă, cu tuneluri aerate, preia toate dejecțiile de la Stoicănești, Capu Dealului și Izvoarele. Intră 80 t pe zi, ies 30 t de compost igienizat. Încape pe 2,6 ha și are 37% rezervă la tuneluri.</p>
+  <div class="tiles">
+    <div class="tile"><span class="k">Locuri de ouat</span><span class="v">842.054</span><span class="d">Stoicănești 535.028 · Capu Dealului 202.536 · Izvoarele 104.490</span></div>
+    <div class="tile"><span class="k">Dejecții de procesat</span><span class="v">80 <small>t/zi</small></span><span class="d">29.200 t/an, la 95 g pe găină pe zi și 30% substanță uscată</span></div>
+    <div class="tile"><span class="k">Compost livrat</span><span class="v">30 <small>t/zi</small></span><span class="d">10.900 t/an, la 35% apă</span></div>
+    <div class="tile"><span class="k">Teren</span><span class="v">2,6 <small>ha</small></span><span class="d">130 × 200 m, din care 9.200 m² sub acoperiș</span></div>
+  </div>
+  <p class="note">Efectivele sunt locurile nominale din planul de flux din 15.11.2026. Cantitatea de dejecții este o valoare din literatură, nu o cântărire; calculatorul de mai jos arată ce se schimbă cu cifrele reale.</p>
+</header>
+
+<section id="plan">
+  <h2>Planul de situație</h2>
+  <p>Materialul merge într-un singur sens, de la nord la sud: intră ud și brut, iese uscat și igienizat pe altă poartă. Tot ce miroase stă în clădiri închise, iar aerul lor iese numai prin scruber și biofiltru.</p>
+  <figure>
+    <div class="sheet"><svg class="plan" viewBox="-9 -12 148 230" role="img" aria-label="Plan de situație la scară: dejecțiile intră prin nord, trec prin recepție, tuneluri și maturare, iar compostul iese prin sud."><defs><pattern id="hatch-bio" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2.2" class="hatch-air"/></pattern><pattern id="hatch-straw" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><line x1="0" y1="0" x2="0" y2="2.6" class="hatch-in"/></pattern><marker id="arr-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arr-flow"/></marker><marker id="arr-rec" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arr-rec"/></marker></defs><rect x="0" y="0" width="130" height="200" class="site"/><rect x="9" y="-9" width="7" height="18" class="pad"/><rect x="114" y="191" width="7" height="13" class="pad"/><rect x="8" y="8" width="114" height="184" class="pad"/><rect x="0" y="0" width="130" height="200" class="fence"/><circle cx="4" cy="4" r="2.6" class="tree"/><circle cx="4" cy="196" r="2.38" class="tree"/><circle cx="10.1" cy="196" r="2.48" class="tree"/><circle cx="16.2" cy="196" r="2.47" class="tree"/><circle cx="22.3" cy="4" r="2.35" class="tree"/><circle cx="22.3" cy="196" r="2.38" class="tree"/><circle cx="28.4" cy="4" r="2.5" class="tree"/><circle cx="28.4" cy="196" r="2.55" class="tree"/><circle cx="34.5" cy="4" r="2.45" class="tree"/><circle cx="34.5" cy="196" r="2.27" class="tree"/><circle cx="40.6" cy="4" r="2.41" class="tree"/><circle cx="40.6" cy="196" r="2.59" class="tree"/><circle cx="46.7" cy="4" r="2.53" class="tree"/><circle cx="46.7" cy="196" r="2.14" class="tree"/><circle cx="52.8" cy="4" r="2.3" class="tree"/><circle cx="52.8" cy="196" r="2.6" class="tree"/><circle cx="58.9" cy="4" r="2.58" class="tree"/><circle cx="58.9" cy="196" r="2.19" class="tree"/><circle cx="65" cy="4" r="2.17" class="tree"/><circle cx="65" cy="196" r="2.58" class="tree"/><circle cx="71.1" cy="4" r="2.6" class="tree"/><circle cx="71.1" cy="196" r="2.31" class="tree"/><circle cx="77.2" cy="4" r="2.15" class="tree"/><circle cx="77.2" cy="196" r="2.52" class="tree"/><circle cx="83.3" cy="4" r="2.59" class="tree"/><circle cx="83.3" cy="196" r="2.42" class="tree"/><circle cx="89.4" cy="4" r="2.28" class="tree"/><circle cx="89.4" cy="196" r="2.44" class="tree"/><circle cx="95.5" cy="4" r="2.54" class="tree"/><circle cx="95.5" cy="196" r="2.51" class="tree"/><circle cx="101.6" cy="4" r="2.39" class="tree"/><circle cx="101.6" cy="196" r="2.34" class="tree"/><circle cx="107.7" cy="4" r="2.46" class="tree"/><circle cx="107.7" cy="196" r="2.57" class="tree"/><circle cx="113.8" cy="4" r="2.49" class="tree"/><circle cx="119.9" cy="4" r="2.36" class="tree"/><circle cx="126" cy="4" r="2.55" class="tree"/><circle cx="126" cy="196" r="2.11" class="tree"/><circle cx="4" cy="10.19" r="2.35" class="tree"/><circle cx="126" cy="10.19" r="2.6" class="tree"/><circle cx="4" cy="16.38" r="2.56" class="tree"/><circle cx="126" cy="16.38" r="2.13" class="tree"/><circle cx="4" cy="22.57" r="2.23" class="tree"/><circle cx="126" cy="22.57" r="2.59" class="tree"/><circle cx="4" cy="28.76" r="2.59" class="tree"/><circle cx="126" cy="28.76" r="2.25" class="tree"/><circle cx="4" cy="34.95" r="2.11" class="tree"/><circle cx="126" cy="34.95" r="2.55" class="tree"/><circle cx="4" cy="41.14" r="2.6" class="tree"/><circle cx="126" cy="41.14" r="2.37" class="tree"/><circle cx="4" cy="47.33" r="2.22" class="tree"/><circle cx="126" cy="47.33" r="2.48" class="tree"/><circle cx="4" cy="53.52" r="2.57" class="tree"/><circle cx="126" cy="53.52" r="2.47" class="tree"/><circle cx="4" cy="59.71" r="2.34" class="tree"/><circle cx="126" cy="59.71" r="2.39" class="tree"/><circle cx="4" cy="65.9" r="2.5" class="tree"/><circle cx="126" cy="65.9" r="2.54" class="tree"/><circle cx="4" cy="72.09" r="2.45" class="tree"/><circle cx="126" cy="72.09" r="2.27" class="tree"/><circle cx="4" cy="78.28" r="2.41" class="tree"/><circle cx="126" cy="78.28" r="2.59" class="tree"/><circle cx="4" cy="84.47" r="2.53" class="tree"/><circle cx="126" cy="84.47" r="2.15" class="tree"/><circle cx="4" cy="90.66" r="2.3" class="tree"/><circle cx="126" cy="90.66" r="2.6" class="tree"/><circle cx="4" cy="96.85" r="2.58" class="tree"/><circle cx="126" cy="96.85" r="2.18" class="tree"/><circle cx="4" cy="103.04" r="2.18" class="tree"/><circle cx="126" cy="103.04" r="2.58" class="tree"/><circle cx="4" cy="109.23" r="2.6" class="tree"/><circle cx="126" cy="109.23" r="2.3" class="tree"/><circle cx="4" cy="115.42" r="2.15" class="tree"/><circle cx="126" cy="115.42" r="2.53" class="tree"/><circle cx="4" cy="121.61" r="2.59" class="tree"/><circle cx="126" cy="121.61" r="2.41" class="tree"/><circle cx="4" cy="127.8" r="2.27" class="tree"/><circle cx="126" cy="127.8" r="2.44" class="tree"/><circle cx="4" cy="133.99" r="2.54" class="tree"/><circle cx="126" cy="133.99" r="2.5" class="tree"/><circle cx="4" cy="140.18" r="2.39" class="tree"/><circle cx="126" cy="140.18" r="2.34" class="tree"/><circle cx="4" cy="146.37" r="2.47" class="tree"/><circle cx="126" cy="146.37" r="2.57" class="tree"/><circle cx="4" cy="152.56" r="2.48" class="tree"/><circle cx="126" cy="152.56" r="2.22" class="tree"/><circle cx="4" cy="158.75" r="2.37" class="tree"/><circle cx="126" cy="158.75" r="2.6" class="tree"/><circle cx="4" cy="164.94" r="2.55" class="tree"/><circle cx="126" cy="164.94" r="2.11" class="tree"/><circle cx="4" cy="171.13" r="2.25" class="tree"/><circle cx="126" cy="171.13" r="2.59" class="tree"/><circle cx="4" cy="177.32" r="2.59" class="tree"/><circle cx="126" cy="177.32" r="2.23" class="tree"/><circle cx="4" cy="183.51" r="2.13" class="tree"/><circle cx="126" cy="183.51" r="2.56" class="tree"/><circle cx="4" cy="189.7" r="2.6" class="tree"/><circle cx="126" cy="189.7" r="2.35" class="tree"/><line x1="-1.6" y1="0" x2="0" y2="0" class="tick"/><text x="-2.4" y="0.9" class="t-tick" text-anchor="end">0</text><line x1="-0.8" y1="10" x2="0" y2="10" class="tick"/><line x1="-0.8" y1="20" x2="0" y2="20" class="tick"/><line x1="-0.8" y1="30" x2="0" y2="30" class="tick"/><line x1="-0.8" y1="40" x2="0" y2="40" class="tick"/><line x1="-1.6" y1="50" x2="0" y2="50" class="tick"/><text x="-2.4" y="50.9" class="t-tick" text-anchor="end">50</text><line x1="-0.8" y1="60" x2="0" y2="60" class="tick"/><line x1="-0.8" y1="70" x2="0" y2="70" class="tick"/><line x1="-0.8" y1="80" x2="0" y2="80" class="tick"/><line x1="-0.8" y1="90" x2="0" y2="90" class="tick"/><line x1="-1.6" y1="100" x2="0" y2="100" class="tick"/><text x="-2.4" y="100.9" class="t-tick" text-anchor="end">100</text><line x1="-0.8" y1="110" x2="0" y2="110" class="tick"/><line x1="-0.8" y1="120" x2="0" y2="120" class="tick"/><line x1="-0.8" y1="130" x2="0" y2="130" class="tick"/><line x1="-0.8" y1="140" x2="0" y2="140" class="tick"/><line x1="-1.6" y1="150" x2="0" y2="150" class="tick"/><text x="-2.4" y="150.9" class="t-tick" text-anchor="end">150</text><line x1="-0.8" y1="160" x2="0" y2="160" class="tick"/><line x1="-0.8" y1="170" x2="0" y2="170" class="tick"/><line x1="-0.8" y1="180" x2="0" y2="180" class="tick"/><line x1="-0.8" y1="190" x2="0" y2="190" class="tick"/><line x1="-1.6" y1="200" x2="0" y2="200" class="tick"/><text x="-2.4" y="200.9" class="t-tick" text-anchor="end">200</text><rect x="9.5" y="9.5" width="6" height="3.6" class="bld z-water"/><rect x="10.9" y="16" width="3.2" height="18" class="bld z-steel"/><rect x="26" y="10" width="18" height="10" class="bld"/><rect x="50" y="10" width="16" height="8" class="bld"/><rect x="70" y="10" width="5" height="5" class="bld"/><rect x="92" y="10" width="20" height="30" class="bld z-in"/><rect x="92" y="10" width="20" height="30" class="hatch" fill="url(#hatch-straw)"/><rect x="52" y="44" width="36" height="30" class="bld z-in"/><rect x="54" y="51" width="17" height="11" class="bld inner"/><rect x="74" y="51" width="12" height="5" class="bld inner"/><rect x="74" y="58" width="12" height="7" class="bld inner"/><rect x="58" y="65" width="10" height="6" class="bld inner"/><circle cx="63" cy="68" r="2" class="bld inner"/><line x1="57" y1="44" x2="63" y2="44" class="door"/><line x1="66" y1="44" x2="72" y2="44" class="door"/><line x1="88" y1="52" x2="88" y2="57" class="door"/><rect x="38" y="74" width="4" height="52" class="bld z-air"/><rect x="42" y="74" width="28" height="52" class="bld z-hot"/><rect x="70" y="74" width="14" height="52" class="bld z-hall"/><rect x="84" y="74" width="28" height="52" class="bld z-mat"/><line x1="70" y1="74.8" x2="70" y2="79.7" class="door"/><text x="44" y="78.2" class="t-bay" text-anchor="start">T1</text><text x="110" y="78.2" class="t-bay" text-anchor="end">M1</text><line x1="42" y1="80.5" x2="70" y2="80.5" class="wall"/><line x1="84" y1="80.5" x2="112" y2="80.5" class="wall"/><line x1="70" y1="81.3" x2="70" y2="86.2" class="door"/><text x="44" y="84.7" class="t-bay" text-anchor="start">T2</text><text x="110" y="84.7" class="t-bay" text-anchor="end">M2</text><line x1="42" y1="87" x2="70" y2="87" class="wall"/><line x1="84" y1="87" x2="112" y2="87" class="wall"/><line x1="70" y1="87.8" x2="70" y2="92.7" class="door"/><text x="44" y="91.2" class="t-bay" text-anchor="start">T3</text><text x="110" y="91.2" class="t-bay" text-anchor="end">M3</text><line x1="42" y1="93.5" x2="70" y2="93.5" class="wall"/><line x1="84" y1="93.5" x2="112" y2="93.5" class="wall"/><line x1="70" y1="94.3" x2="70" y2="99.2" class="door"/><text x="44" y="97.7" class="t-bay" text-anchor="start">T4</text><text x="110" y="97.7" class="t-bay" text-anchor="end">M4</text><line x1="42" y1="100" x2="70" y2="100" class="wall"/><line x1="84" y1="100" x2="112" y2="100" class="wall"/><line x1="70" y1="100.8" x2="70" y2="105.7" class="door"/><text x="44" y="104.2" class="t-bay" text-anchor="start">T5</text><text x="110" y="104.2" class="t-bay" text-anchor="end">M5</text><line x1="42" y1="106.5" x2="70" y2="106.5" class="wall"/><line x1="84" y1="106.5" x2="112" y2="106.5" class="wall"/><line x1="70" y1="107.3" x2="70" y2="112.2" class="door"/><text x="44" y="110.7" class="t-bay" text-anchor="start">T6</text><text x="110" y="110.7" class="t-bay" text-anchor="end">M6</text><line x1="42" y1="113" x2="70" y2="113" class="wall"/><line x1="84" y1="113" x2="112" y2="113" class="wall"/><line x1="70" y1="113.8" x2="70" y2="118.7" class="door"/><text x="44" y="117.2" class="t-bay" text-anchor="start">T7</text><text x="110" y="117.2" class="t-bay" text-anchor="end">M7</text><line x1="42" y1="119.5" x2="70" y2="119.5" class="wall"/><line x1="84" y1="119.5" x2="112" y2="119.5" class="wall"/><line x1="70" y1="120.3" x2="70" y2="125.2" class="door"/><text x="44" y="123.7" class="t-bay" text-anchor="start">T8</text><text x="110" y="123.7" class="t-bay" text-anchor="end">M8</text><line x1="84" y1="74" x2="84" y2="126" class="openfront"/><line x1="72" y1="74" x2="84" y2="74" class="opening"/><line x1="72" y1="126" x2="84" y2="126" class="opening"/><rect x="42" y="126" width="20" height="48" class="bld z-prodl"/><rect x="62" y="126" width="50" height="48" class="bld z-prod"/><line x1="72" y1="126" x2="72" y2="162" class="wall"/><line x1="82" y1="126" x2="82" y2="162" class="wall"/><line x1="92" y1="126" x2="92" y2="162" class="wall"/><line x1="102" y1="126" x2="102" y2="162" class="wall"/><line x1="62" y1="126" x2="62" y2="162" class="wall"/><line x1="112" y1="164" x2="112" y2="172" class="door"/><line x1="48" y1="174" x2="56" y2="174" class="door"/><rect x="46" y="136" width="12" height="4" class="bld inner"/><text x="52" y="138.9" class="t-eq" text-anchor="middle">sită</text><rect x="46" y="145" width="12" height="4" class="bld phase2"/><text x="52" y="147.9" class="t-eq" text-anchor="middle">uscător</text><rect x="46" y="154" width="12" height="4" class="bld phase2"/><text x="52" y="156.9" class="t-eq" text-anchor="middle">granulator</text><rect x="46" y="163" width="3.2" height="3.2" class="bld phase2"/><rect x="50.4" y="163" width="3.2" height="3.2" class="bld phase2"/><rect x="54.8" y="163" width="3.2" height="3.2" class="bld phase2"/><path d="M38,80.5 L22.7,80.5 M24.5,82.3 L24.5,88 M52,71 L40,71 L40,74" class="duct"/><rect x="32" y="77" width="5.5" height="7" class="bld z-air"/><circle cx="29.5" cy="80.5" r="1.8" class="bld z-air"/><circle cx="24.5" cy="80.5" r="1.8" class="bld z-air"/><rect x="18" y="88" width="18" height="34" class="bld z-air"/><rect x="18" y="88" width="18" height="34" class="hatch" fill="url(#hatch-bio)"/><circle cx="23" cy="66" r="3.5" class="bld z-air"/><circle cx="31.5" cy="66" r="3.5" class="bld z-air"/><rect x="19" y="53.5" width="9" height="5" class="bld"/><circle cx="27" cy="134" r="4.2" class="bld z-water buried"/><rect x="17" y="146" width="20" height="22" rx="2.5" class="bld z-water"/><rect x="115.9" y="170" width="3.2" height="18" class="bld z-steel"/><rect x="114.5" y="188.3" width="6" height="3.4" class="bld z-water"/><path d="M12.5,-8 L12.5,37 L60,37 L60,45.6" class="flow" marker-end="url(#arr-flow)"/><path d="M78,67 L78,84" class="flow" marker-end="url(#arr-flow)"/><path d="M76.5,90 L65,90" class="flow" marker-end="url(#arr-flow)"/><path d="M65,110 L89,110" class="flow" marker-end="url(#arr-flow)"/><path d="M78,116 L78,168 L117.5,168 L117.5,202.5" class="flow" marker-end="url(#arr-flow)"/><path d="M81.5,160 L81.5,65.8" class="flow-rec" marker-end="url(#arr-rec)"/><text x="18.5" y="-4.6" class="t-zone" text-anchor="start">INTRARE</text><text x="18.5" y="-1.2" class="t-sub" text-anchor="start">dejecții · paie</text><text x="111.5" y="201.6" class="t-zone" text-anchor="end">IEȘIRE</text><text x="111.5" y="205" class="t-sub" text-anchor="end">compost</text><text x="102" y="27.5" class="t-zone" text-anchor="middle">PAIE</text><text x="102" y="31.6" class="t-sub" text-anchor="middle">600 m²</text><text x="59.5" y="48.7" class="t-zone sm" text-anchor="start">RECEPȚIE · AMESTEC</text><text x="62.5" y="57.6" class="t-letter" text-anchor="middle">a</text><text x="80" y="62.6" class="t-letter" text-anchor="middle">b</text><text x="80" y="54.6" class="t-letter" text-anchor="middle">c</text><text x="59.6" y="69.1" class="t-letter" text-anchor="middle">d</text><text x="56" y="98.4" class="t-zone" text-anchor="middle">TUNELURI</text><text x="56" y="103.4" class="t-sub" text-anchor="middle">14 zile · 55–70 °C</text><text x="98" y="98.4" class="t-zone" text-anchor="middle">MATURARE</text><text x="98" y="103.4" class="t-sub" text-anchor="middle">28 zile · boxe aerate</text><text x="73.6" y="103" class="t-sub" text-anchor="middle" transform="rotate(-90 73.6 103)">CULOAR 14 m</text><text x="50" y="131.6" class="t-zone sm" text-anchor="start">RAFINARE</text><text x="87" y="144" class="t-zone" text-anchor="middle">DEPOZIT COMPOST</text><text x="87" y="148.6" class="t-sub" text-anchor="middle">9.400 m³ · 5 boxe</text><text x="28" y="107" class="t-zone" text-anchor="middle" transform="rotate(-90 28 107)">BIOFILTRU</text><text x="27" y="158" class="t-sub" text-anchor="middle">APE PLUVIALE</text><text x="27" y="162" class="t-sub" text-anchor="middle">1.000 m³</text><g class="mk"><circle cx="20" cy="11.4" r="2.7"/><text x="20" y="12.48" text-anchor="middle">1</text></g><g class="mk"><circle cx="20" cy="25" r="2.7"/><text x="20" y="26.08" text-anchor="middle">2</text></g><g class="mk"><circle cx="35" cy="15" r="2.7"/><text x="35" y="16.08" text-anchor="middle">3</text></g><g class="mk"><circle cx="58" cy="14" r="2.7"/><text x="58" y="15.08" text-anchor="middle">4</text></g><g class="mk"><circle cx="102" cy="19" r="2.7"/><text x="102" y="20.08" text-anchor="middle">5</text></g><g class="mk"><circle cx="55.6" cy="47.7" r="2.7"/><text x="55.6" y="48.78" text-anchor="middle">6</text></g><g class="mk"><circle cx="56" cy="91.6" r="2.7"/><text x="56" y="92.68" text-anchor="middle">7</text></g><g class="mk"><circle cx="40" cy="116" r="2.7"/><text x="40" y="117.08" text-anchor="middle">8</text></g><g class="mk"><circle cx="73.6" cy="119.6" r="2.7"/><text x="73.6" y="120.68" text-anchor="middle">9</text></g><g class="mk"><circle cx="98" cy="91.6" r="2.7"/><text x="98" y="92.68" text-anchor="middle">10</text></g><g class="mk"><circle cx="46" cy="130.5" r="2.7"/><text x="46" y="131.58" text-anchor="middle">11</text></g><g class="mk"><circle cx="87" cy="136.2" r="2.7"/><text x="87" y="137.28" text-anchor="middle">12</text></g><g class="mk"><circle cx="19.5" cy="80.5" r="2.7"/><text x="19.5" y="81.58" text-anchor="middle">13</text></g><g class="mk"><circle cx="27" cy="93" r="2.7"/><text x="27" y="94.08" text-anchor="middle">14</text></g><g class="mk"><circle cx="32.5" cy="56" r="2.7"/><text x="32.5" y="57.08" text-anchor="middle">15</text></g><g class="mk"><circle cx="27" cy="134" r="2.7"/><text x="27" y="135.08" text-anchor="middle">16</text></g><g class="mk"><circle cx="27" cy="151.5" r="2.7"/><text x="27" y="152.58" text-anchor="middle">17</text></g><g class="mk"><circle cx="109.5" cy="184" r="2.7"/><text x="109.5" y="185.08" text-anchor="middle">18</text></g><g class="mk"><circle cx="126" cy="100" r="2.7"/><text x="126" y="101.08" text-anchor="middle">19</text></g><g class="scalebar"><rect x="0" y="208.6" width="10" height="1.4" class="sb-a"/><rect x="10" y="208.6" width="10" height="1.4" class="sb-b"/><rect x="20" y="208.6" width="30" height="1.4" class="sb-a"/><text x="0" y="214" class="t-tick" text-anchor="middle">0</text><text x="10" y="214" class="t-tick" text-anchor="middle">10</text><text x="20" y="214" class="t-tick" text-anchor="middle">20</text><text x="50" y="214" class="t-tick" text-anchor="middle">50 m</text></g><text x="108" y="213.6" class="t-sub" text-anchor="end">Teren 130 × 200 m · 2,6 ha</text></svg></div>
+    <figcaption>Desen la scară, gradații din 50 în 50 m. Linia verde este drumul materialului; linia punctată gri este compostul uscat care se întoarce în amestec. Ușile sunt marcate cu verde gros. Ce e desenat punctat în zona de rafinare ține de etapa a doua. Orientarea reală se alege după vântul dominant, cu biofiltrul pe latura opusă satului.</figcaption>
+  </figure>
+  <ol class="legend">
+    <li><span class="n">1</span><span><b>Poarta de intrare</b>, cu bazin de dezinfecție pentru roți</span></li>
+    <li><span class="n">2</span><span><b>Cântar auto 18 m</b>: fiecare transport de dejecții și paie se cântărește</span></li>
+    <li><span class="n">3</span><span><b>Birouri, laborator, filtru sanitar</b> (vestiare, dușuri)</span></li>
+    <li><span class="n">4</span><span><b>Atelier și garaj</b> pentru utilaje; alături postul de transformare</span></li>
+    <li><span class="n">5</span><span><b>Șopron de paie</b> 20 × 30 m, circa 450 t, adică două luni; restul rămâne în șire la câmp</span></li>
+    <li><span class="n">6</span><span><b>Hală de recepție și amestec</b> 36 × 30 m, închisă: <b>a</b> buncăr de dejecții 440 m³ (5 zile), <b>b</b> compost recirculat, <b>c</b> paie tocate, <b>d</b> amestecător cu cântar</span></li>
+    <li><span class="n">7</span><span><i class="sw" style="background:var(--z-hot-f)"></i><b>8 tuneluri de fermentare</b> T1–T8, fiecare 6 × 28 m, strat de 3 m, 500 m³, cu ușă etanșă și pardoseală aerată</span></li>
+    <li><span class="n">8</span><span><b>Coridor tehnic</b>: câte un ventilator pe tunel, tubulatură, sonde, automatizare</span></li>
+    <li><span class="n">9</span><span><b>Culoar central închis</b> de 14 m, pe care lucrează încărcătorul frontal</span></li>
+    <li><span class="n">10</span><span><i class="sw" style="background:var(--z-mat-f)"></i><b>8 boxe de maturare</b> M1–M8, aerate prin pardoseală, deschise spre culoar</span></li>
+    <li><span class="n">11</span><span><b>Rafinare</b>: sită de 12 mm acum; loc rezervat pentru uscător, granulator și însăcuire în big-bag</span></li>
+    <li><span class="n">12</span><span><i class="sw" style="background:var(--z-prod-f)"></i><b>Depozit de compost finit</b>: 5 boxe de 10 × 36 m, 9.400 m³, cu alee de încărcare</span></li>
+    <li><span class="n">13</span><span><b>Scrubere acide și ventilatoare de exhaustare</b>, 60.000 m³ de aer pe oră</span></li>
+    <li><span class="n">14</span><span><i class="sw" style="background:var(--z-air-f)"></i><b>Biofiltru</b> 18 × 34 m, 612 m², pat de tocătură lemnoasă</span></li>
+    <li><span class="n">15</span><span><b>Rezervoare de sulfat de amoniu</b> 2 × 250 m³ și cuva de acid sulfuric</span></li>
+    <li><span class="n">16</span><span><b>Bazin de levigat</b> 150 m³, îngropat; apa se refolosește la umectarea tunelurilor</span></li>
+    <li><span class="n">17</span><span><b>Bazin de ape pluviale curate</b> 1.000 m³, de pe acoperișuri; rezervă de incendiu</span></li>
+    <li><span class="n">18</span><span><b>Poarta de ieșire</b>, cu al doilea cântar și dezinfecție; pe aici pleacă doar compostul</span></li>
+    <li><span class="n">19</span><span><b>Perdea de arbori</b> de 8 m pe tot conturul, în spatele gardului</span></li>
+  </ol>
+</section>
+
+<section id="flux">
+  <h2>Cum curge materialul</h2>
+  <ol class="steps">
+    <li style="--c:var(--z-in)"><h3>Recepție</h3><p>Camioanele basculează în hala închisă. Buncărul ține 5 zile, cât să acopere weekendul și o pană.</p></li>
+    <li style="--c:var(--z-in)"><h3>Amestec</h3><p>La o tonă de dejecții se adaugă 100 kg de paie tocate și 220 kg de compost uscat recirculat. Amestecul ajunge la 40% substanță uscată și devine afânat.</p></li>
+    <li style="--c:var(--z-hot)"><h3>Tuneluri, 14 zile</h3><p>Aerul suflat prin pardoseală ține grămada la 55–70 °C. Fiecare șarjă stă cel puțin o oră la 70 °C, cu temperatura înregistrată de sonde.</p></li>
+    <li style="--c:var(--z-mat)"><h3>Maturare, 28 de zile</h3><p>Boxe aerate, cu o mutare la jumătatea perioadei. Compostul se stabilizează și coboară la 35% apă.</p></li>
+    <li style="--c:var(--z-prod)"><h3>Sitare</h3><p>Sită de 12 mm. Refuzul și o parte din compost, 18 t pe zi, se întorc în amestec ca material uscat.</p></li>
+    <li style="--c:var(--z-prod)"><h3>Depozit și livrare</h3><p>Stoc pentru 5,8 luni, cât să treacă iarna. Pleacă vrac, iar din etapa a doua în big-bag sau granule.</p></li>
+  </ol>
+  <div class="chart">
+    <h3>Tone pe zi în fiecare etapă, împărțite în substanță uscată și apă</h3>
+    <div class="key"><span><i style="background:var(--series-dm)"></i>Substanță uscată</span><span><i style="background:var(--series-wa)"></i>Apă</span></div>
+    <div class="mb"><div class="mb-row"><div class="mb-name">Dejecții de la ferme</div><div class="mb-bar"><div class="mb-track" style="--f:0.7576"><span class="mb-seg dm" style="flex:24.00 1 0" tabindex="0" data-tip="Dejecții de la ferme: substanță uscată 24,0 t/zi (30%)"></span><span class="mb-seg wa" style="flex:56.00 1 0" tabindex="0" data-tip="Dejecții de la ferme: apă 56,0 t/zi (70%)"></span></div><span class="mb-val">80 t</span></div></div><div class="mb-row"><div class="mb-name">Amestec cu paie și recirculat</div><div class="mb-bar"><div class="mb-track" style="--f:1.0000"><span class="mb-seg dm" style="flex:42.24 1 0" tabindex="0" data-tip="Amestec cu paie și recirculat: substanță uscată 42,2 t/zi (40%)"></span><span class="mb-seg wa" style="flex:63.36 1 0" tabindex="0" data-tip="Amestec cu paie și recirculat: apă 63,4 t/zi (60%)"></span></div><span class="mb-val">106 t</span></div></div><div class="mb-row"><div class="mb-name">După tuneluri, ziua 14</div><div class="mb-bar"><div class="mb-track" style="--f:0.6245"><span class="mb-seg dm" style="flex:34.29 1 0" tabindex="0" data-tip="După tuneluri, ziua 14: substanță uscată 34,3 t/zi (52%)"></span><span class="mb-seg wa" style="flex:31.65 1 0" tabindex="0" data-tip="După tuneluri, ziua 14: apă 31,7 t/zi (48%)"></span></div><span class="mb-val">66 t</span></div></div><div class="mb-row"><div class="mb-name">După maturare, ziua 42</div><div class="mb-bar"><div class="mb-track" style="--f:0.4500"><span class="mb-seg dm" style="flex:30.89 1 0" tabindex="0" data-tip="După maturare, ziua 42: substanță uscată 30,9 t/zi (65%)"></span><span class="mb-seg wa" style="flex:16.63 1 0" tabindex="0" data-tip="După maturare, ziua 42: apă 16,6 t/zi (35%)"></span></div><span class="mb-val">48 t</span></div></div><div class="mb-row"><div class="mb-name">Compost livrat</div><div class="mb-bar"><div class="mb-track" style="--f:0.2833"><span class="mb-seg dm" style="flex:19.45 1 0" tabindex="0" data-tip="Compost livrat: substanță uscată 19,4 t/zi (65%)"></span><span class="mb-seg wa" style="flex:10.47 1 0" tabindex="0" data-tip="Compost livrat: apă 10,5 t/zi (35%)"></span></div><span class="mb-val">30 t</span></div></div></div>
+    <p class="note">Pierderile sunt valori tipice (35% din substanța uscată proaspătă se descompune), nu măsurători. Din „După maturare” se scad 18 t pe zi care se recirculă.</p>
+    <details><summary>Vezi cifrele în tabel</summary>
+      <div class="tw" style="margin-top:10px"><table>
+        <thead><tr><th>Etapă</th><th class="r">Total t/zi</th><th class="r">Subst. uscată</th><th class="r">Apă</th><th class="r">% s.u.</th></tr></thead>
+        <tbody class="mbt"><tr><th scope="row">Dejecții de la ferme</th><td>80,0</td><td>24,0</td><td>56,0</td><td>30%</td></tr><tr><th scope="row">Amestec cu paie și recirculat</th><td>105,6</td><td>42,2</td><td>63,4</td><td>40%</td></tr><tr><th scope="row">După tuneluri, ziua 14</th><td>65,9</td><td>34,3</td><td>31,7</td><td>52%</td></tr><tr><th scope="row">După maturare, ziua 42</th><td>47,5</td><td>30,9</td><td>16,6</td><td>65%</td></tr><tr><th scope="row">Compost livrat</th><td>29,9</td><td>19,4</td><td>10,5</td><td>65%</td></tr></tbody>
+      </table></div>
+    </details>
+  </div>
+</section>
+
+<section id="sectiune">
+  <h2>Secțiune prin hala de proces</h2>
+  <figure>
+    <div class="sheet"><svg class="section" viewBox="0 52 575 160" role="img" aria-label="Secțiune prin hala de proces: aerul este suflat prin pardoseala tunelului, iar aerul evacuat trece prin scruber acid și biofiltru."><defs><pattern id="hatch-bio2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-air s"/></pattern><marker id="arr-air" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arr-air"/></marker><marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arr-ink"/></marker></defs><line x1="8" y1="170" x2="567" y2="170" class="ground"/><rect x="27.2" y="154.4" width="72.8" height="12.09" class="s-fill z-air"/><rect x="27.2" y="154.4" width="72.8" height="12.09" fill="url(#hatch-bio2)"/><path d="M27.2,151.28 L27.2,170 L100,170 L100,151.28" class="s-wall"/><path d="M42.8,150.5 L42.8,134.12" class="s-air" marker-end="url(#arr-air)"/><path d="M63.6,150.5 L63.6,134.12" class="s-air" marker-end="url(#arr-air)"/><path d="M84.4,150.5 L84.4,134.12" class="s-air" marker-end="url(#arr-air)"/><text x="63.6" y="128.66" class="s-t" text-anchor="middle">aer curat</text><rect x="110.4" y="107.6" width="13.52" height="62.4" rx="4" class="s-fill z-air s-out"/><path d="M183.2,128.66 L134.32,128.66 L134.32,162.2 L124.44,162.2" class="s-air" marker-end="url(#arr-air)"/><path d="M117.16,107.6 L117.16,101.36 L105.72,101.36 L105.72,168.28 L100.52,168.28" class="s-air" marker-end="url(#arr-air)"/><path d="M146.8,170 L146.8,99.8 L339.2,68.6 L531.6,99.8 L531.6,170" class="s-wall"/><path d="M162.4,93.95 L323.6,67.82 M354.8,67.82 L516,93.95" class="s-pv"/><rect x="169.16" y="143.87" width="142.48" height="23.4" class="s-fill z-hot"/><path d="M167.6,170 L167.6,123.2 L313.2,123.2" class="s-wall"/><path d="M313.2,170 L313.2,123.2" class="s-door"/><path d="M169.16,167.27 L311.64,167.27" class="s-floor"/><path d="M188.4,166.49 L188.4,160.25" class="s-up" marker-end="url(#arr-ink)"/><path d="M211.8,166.49 L211.8,160.25" class="s-up" marker-end="url(#arr-ink)"/><path d="M235.2,166.49 L235.2,160.25" class="s-up" marker-end="url(#arr-ink)"/><path d="M258.6,166.49 L258.6,160.25" class="s-up" marker-end="url(#arr-ink)"/><path d="M282,166.49 L282,160.25" class="s-up" marker-end="url(#arr-ink)"/><path d="M302.8,166.49 L302.8,160.25" class="s-up" marker-end="url(#arr-ink)"/><path d="M256,123.2 L256,152.06" class="s-probe"/><circle cx="256" cy="152.06" r="1.8" class="s-probe-dot"/><path d="M276.8,123.2 L276.8,152.06" class="s-probe"/><circle cx="276.8" cy="152.06" r="1.8" class="s-probe-dot"/><path d="M297.6,123.2 L297.6,152.06" class="s-probe"/><circle cx="297.6" cy="152.06" r="1.8" class="s-probe-dot"/><text x="248.72" y="139.97" class="s-t" text-anchor="end">sonde °C</text><text x="219.6" y="156.35" class="s-t b" text-anchor="middle">55–70 °C</text><circle cx="157.2" cy="159.86" r="5.2" class="s-fan"/><path d="M153.8,156.46 L160.6,163.26 M160.6,156.46 L153.8,163.26" class="s-fan"/><path d="M175.4,136.46 L157.2,136.46 L157.2,152.45" class="s-air dash" marker-end="url(#arr-air)"/><path d="M161.88,168.6 L179.04,168.6" class="s-air" marker-end="url(#arr-air)"/><path d="M370.4,112.28 L193.6,112.28" class="s-air dash" marker-end="url(#arr-air)"/><text x="271.6" y="108.28" class="s-t" text-anchor="middle">aerul halei devine aer de proces</text><text x="245.6" y="66.26" class="s-t" text-anchor="middle">panouri fotovoltaice</text><g class="s-loader"><rect x="339.6" y="154" width="22" height="9" rx="1.5"/><rect x="348.6" y="145" width="10" height="9" rx="1.5"/><path d="M339.6,158 L330.6,163 L323.6,163 L325.6,156" class="boom"/><circle cx="344.6" cy="165" r="5"/><circle cx="357.6" cy="165" r="5"/></g><path d="M393.8,167.27 L414.6,143.87 L529.52,143.87 L529.52,167.27 z" class="s-fill z-mat"/><path d="M530.56,170 L530.56,131" class="s-wall"/><path d="M391.2,167.27 L529.52,167.27" class="s-floor"/><path d="M422.4,166.49 L422.4,160.25" class="s-up" marker-end="url(#arr-ink)"/><path d="M448.4,166.49 L448.4,160.25" class="s-up" marker-end="url(#arr-ink)"/><path d="M474.4,166.49 L474.4,160.25" class="s-up" marker-end="url(#arr-ink)"/><path d="M500.4,166.49 L500.4,160.25" class="s-up" marker-end="url(#arr-ink)"/><path d="M521.2,166.49 L521.2,160.25" class="s-up" marker-end="url(#arr-ink)"/><text x="471.8" y="156.35" class="s-t b" text-anchor="middle">35–55 °C</text><line x1="146.8" y1="174" x2="146.8" y2="181" class="s-dim"/><line x1="167.6" y1="174" x2="167.6" y2="181" class="s-dim"/><line x1="313.2" y1="174" x2="313.2" y2="181" class="s-dim"/><line x1="386" y1="174" x2="386" y2="181" class="s-dim"/><line x1="531.6" y1="174" x2="531.6" y2="181" class="s-dim"/><line x1="146.8" y1="177.5" x2="531.6" y2="177.5" class="s-dim"/><text x="157.2" y="191" class="s-t n" text-anchor="middle">4</text><text x="240.4" y="191" class="s-t n" text-anchor="middle">28 m</text><text x="349.6" y="191" class="s-t n" text-anchor="middle">14 m</text><text x="458.8" y="191" class="s-t n" text-anchor="middle">28 m</text><text x="240.4" y="204" class="s-t z" text-anchor="middle">TUNEL ÎNCHIS</text><text x="349.6" y="204" class="s-t z" text-anchor="middle">CULOAR</text><text x="458.8" y="204" class="s-t z" text-anchor="middle">BOXĂ DE MATURARE</text><text x="63.6" y="191" class="s-t z" text-anchor="middle">BIOFILTRU</text><text x="113" y="204" class="s-t z" text-anchor="middle">SCRUBER ACID</text></svg></div>
+    <figcaption>Ventilatorul din coridorul tehnic suflă aer prin pardoseala tunelului și îl recirculă. Surplusul trece prin scruberul acid, care reține amoniacul, apoi prin biofiltru. Hala stă în ușoară depresiune, așa că aerul ei este tras în tuneluri și nu scapă pe uși. Scara verticală este mărită de 1,5 ori.</figcaption>
+  </figure>
+</section>
+
+<section id="dimensionare">
+  <h2>Dimensionare</h2>
+  <div class="tw"><table class="wide">
+    <thead><tr><th>Zonă</th><th>Necesar</th><th>Proiectat</th><th class="r">Rezervă</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Buncăr de dejecții</th><td>84 m³ pe zi</td><td>440 m³</td><td class="r">5 zile</td></tr>
+      <tr><th scope="row">Tuneluri de fermentare</th><td>2.920 m³ (162 m³ pe zi × 18 zile de ciclu)</td><td>8 × 500 = 4.000 m³</td><td class="r">+37%</td></tr>
+      <tr><th scope="row">Boxe de maturare</th><td>2.750 m³ (98 m³ pe zi × 28 de zile)</td><td>8 × 430 = 3.440 m³</td><td class="r">+25%</td></tr>
+      <tr><th scope="row">Depozit de compost</th><td>8.160 m³ pentru 5 luni (54 m³ pe zi)</td><td>9.400 m³</td><td class="r">173 zile</td></tr>
+      <tr><th scope="row">Șopron de paie</th><td>8 t pe zi, 2.900 t pe an</td><td>600 m², circa 450 t</td><td class="r">56 zile</td></tr>
+      <tr><th scope="row">Tratarea aerului</th><td>60.000 m³ pe oră</td><td>2 scrubere, biofiltru 612 m²</td><td class="r">98 m³/m²·h</td></tr>
+      <tr><th scope="row">Ape pluviale</th><td>550 m³ la o ploaie de 60 mm pe 9.200 m² de acoperiș</td><td>bazin de 1.000 m³</td><td class="r">+80%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ciclul unui tunel are 18 zile: 3 de umplere, 14 de fermentare, una de golire. Cu aceleași dejecții, cele 8 tuneluri duc până la circa 1.150.000 de găini. Tineretul de la Ghimpețeni nu este inclus în calcul.</p>
+</section>
+
+<section id="calculator">
+  <h2>Ajunge și cu cifrele reale?</h2>
+  <p>Cantitatea și umiditatea dejecțiilor depind de cât de des se golesc benzile și de cât se usucă pe ele. Mută cursoarele pe valorile cântărite la fermă.</p>
+  <form class="calc" id="calc" autocomplete="off">
+    <div>
+      <div class="farms">
+        <label for="f-st">Stoicănești<input type="number" id="f-st" min="0" step="1000" value="535028" inputmode="numeric"></label>
+        <label for="f-cd">Capu Dealului<input type="number" id="f-cd" min="0" step="1000" value="202536" inputmode="numeric"></label>
+        <label for="f-iz">Izvoarele<input type="number" id="f-iz" min="0" step="1000" value="104490" inputmode="numeric"></label>
+      </div>
+      <div class="sl"><span><label for="f-g" style="display:inline">Dejecții pe găină pe zi</label></span><output id="o-g" for="f-g">95 g</output><input type="range" id="f-g" min="50" max="140" step="1" value="95"></div>
+      <div class="sl"><span><label for="f-dm" style="display:inline">Substanță uscată în dejecții</label></span><output id="o-dm" for="f-dm">30%</output><input type="range" id="f-dm" min="22" max="50" step="1" value="30"></div>
+      <div class="sl"><span><label for="f-dt" style="display:inline">Zile în tunel</label></span><output id="o-dt" for="f-dt">14</output><input type="range" id="f-dt" min="10" max="21" step="1" value="14"></div>
+      <div class="sl"><span><label for="f-dmt" style="display:inline">Zile de maturare</label></span><output id="o-dmt" for="f-dmt">28</output><input type="range" id="f-dmt" min="14" max="42" step="1" value="28"></div>
+      <div class="sl"><span><label for="f-mo" style="display:inline">Luni de stoc de compost</label></span><output id="o-mo" for="f-mo">5</output><input type="range" id="f-mo" min="3" max="7" step="0.5" value="5"></div>
+      <p class="note">Benzi fără uscare: de regulă 25–30% substanță uscată. Benzi cu aer de uscare: 40–50%, deci cu o treime mai puține tone.</p>
+    </div>
+    <div aria-live="polite">
+      <div class="verdict" id="verdict"><span class="ic"><b>✓</b></span><span class="txt">Ajunge, cu rezervă</span></div>
+      <div class="meter" id="m-tun"><div class="top"><b>Tuneluri</b><span class="pc"></span></div><div class="bar"><i></i></div><div class="sub"></div></div>
+      <div class="meter" id="m-mat"><div class="top"><b>Boxe de maturare</b><span class="pc"></span></div><div class="bar"><i></i></div><div class="sub"></div></div>
+      <div class="meter" id="m-sto"><div class="top"><b>Depozit de compost</b><span class="pc"></span></div><div class="bar"><i></i></div><div class="sub"></div></div>
+      <div class="figs">
+        <div><span class="k">Dejecții</span><span class="v num" id="r-m"></span></div>
+        <div><span class="k">Compost livrat</span><span class="v num" id="r-p"></span></div>
+        <div><span class="k">Paie necesare</span><span class="v num" id="r-s"></span></div>
+        <div><span class="k">Compost recirculat</span><span class="v num" id="r-r"></span></div>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section id="de-ce">
+  <h2>De ce tuneluri închise</h2>
+  <p>Dejecțiile de găini ouătoare sunt ude și foarte bogate în azot: raportul carbon/azot este în jur de 7, față de 25 cât cere un compost clasic. În brazde deschise pierd azotul ca amoniac, miros puternic și cer cantități de paie greu de adus. De aceea faza fierbinte stă în tuneluri, unde amoniacul este prins în scruber și iese ca îngrășământ lichid.</p>
+  <div class="tw"><table class="wide">
+    <thead><tr><th></th><th>Brazde în aer liber</th><th class="pick">Tuneluri și maturare aerată</th><th>Uscare și granulare, fără compost</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Teren</th><td>3–4 ha</td><td class="pick">2,6 ha</td><td>Mic, lipit de hale, la fiecare fermă</td></tr>
+      <tr><th scope="row">Amoniac și miros</th><td>Necontrolate</td><td class="pick">Captate în scruber și biofiltru</td><td>Controlate, cu volume mari de aer</td></tr>
+      <tr><th scope="row">Ploaie</th><td>Levigat de colectat și stocat</td><td class="pick">Totul sub acoperiș</td><td>Nu contează</td></tr>
+      <tr><th scope="row">Igienizare dovedită</th><td>Greu de demonstrat</td><td class="pick">Pe fiecare șarjă, cu înregistrări</td><td>Da, termic</td></tr>
+      <tr><th scope="row">Paie pe an</th><td>Minimum 6.400 t</td><td class="pick">2.900 t</td><td>Deloc</td></tr>
+      <tr><th scope="row">Investiție</th><td>Cea mai mică</td><td class="pick">Medie spre mare</td><td>Mare, plus energie, în trei locuri</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="amplasare">
+  <h2>Amplasare și transport</h2>
+  <div class="two">
+    <div>
+      <h3>Lângă Stoicănești</h3>
+      <p>Acolo se produc 64% din dejecții, 51 t pe zi. Platforma stă în afara gardului fermei, cu drum propriu, la distanța de locuințe cerută de normele sanitare.</p>
+    </div>
+    <div>
+      <h3>Capu Dealului</h3>
+      <p>19 t pe zi, adică 6 camioane de 24 t pe săptămână. Distanța este de circa 60 km în linie dreaptă, după estimarea mea; drumul real e mai lung.</p>
+    </div>
+    <div>
+      <h3>Izvoarele</h3>
+      <p>10 t pe zi, adică 3 camioane pe săptămână, din mai 2028. Circa 12 km în linie dreaptă, tot estimare.</p>
+    </div>
+    <div>
+      <h3>Biosecuritate</h3>
+      <p>Camioane etanșe și acoperite, dezinfecție la ambele porți, un încărcător pentru zona murdară și altul pentru zona curată. Tunelurile rămân soluția de urgență dacă apare un focar de gripă aviară.</p>
+    </div>
+  </div>
+  <p>Dacă transportul de la Capu Dealului iese scump sau autoritatea veterinară limitează mișcarea dejecțiilor între județe, două tuneluri din cele opt se pot construi acolo, ca satelit, cu același modul.</p>
+</section>
+
+<section id="produse">
+  <h2>Ce iese pe poartă</h2>
+  <ul class="plain">
+    <li><b>Compost:</b> circa 10.900 t pe an, sitat sub 12 mm, cu 35% apă. Conținut orientativ: N 2,5–3%, P₂O₅ 3–4%, K₂O 2–3%, de confirmat prin analiză.</li>
+    <li><b>Soluție de sulfat de amoniu:</b> orientativ 1.200–1.500 m³ pe an, cu circa 110 t de azot prins în scrubere. Consumă în jur de 400 t de acid sulfuric pe an.</li>
+    <li><b>Fără procesare:</b> dejecțiile brute conțin circa 440 t de azot pe an. La plafonul de 170 kg N pe hectar ar cere în jur de 2.600 ha de teren pentru împrăștiere, în fiecare an.</li>
+  </ul>
+</section>
+
+<section id="investitie">
+  <h2>Ordin de mărime al investiției</h2>
+  <p>Estimare proprie, pe componente, fără oferte de la furnizori. Folosește-o doar ca să încadrezi discuția; un proiectant o poate muta cu ±25%.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Componentă</th><th class="r">mil. €</th></tr></thead>
+    <tbody>
+      <tr><td>8 tuneluri cu pardoseală aerată, uși, ventilatoare, automatizare</td><td class="r">1,4</td></tr>
+      <tr><td>8 boxe de maturare aerate</td><td class="r">0,6</td></tr>
+      <tr><td>Hale: recepție, culoar, depozit, șopron (9.200 m²)</td><td class="r">1,8</td></tr>
+      <tr><td>Tratarea aerului: scrubere, biofiltru, tubulatură</td><td class="r">0,6</td></tr>
+      <tr><td>Utilaje: 2 încărcătoare, amestecător, tocător, sită</td><td class="r">0,8</td></tr>
+      <tr><td>Platformă betonată, drumuri, cântare, bazine, utilități</td><td class="r">0,9</td></tr>
+      <tr><td>Proiectare, avize, neprevăzute</td><td class="r">0,9</td></tr>
+    </tbody>
+    <tfoot><tr><th scope="row">Total etapa 1</th><td class="r">≈ 7,0</td></tr></tfoot>
+  </table></div>
+  <p>Etapa a doua, cu uscător, granulator și însăcuire, adaugă orientativ 1–1,5 mil. €. Până la popularea de la Izvoarele, pe 22.05.2028, platforma lucrează la 88% din sarcina finală.</p>
+</section>
+
+<section id="ipoteze">
+  <h2>De verificat înainte de proiect</h2>
+  <ul class="plain">
+    <li><b>Tonele reale.</b> Cântărește două săptămâni dejecțiile de la o hală și fă o analiză de substanță uscată. Literatura dă între 24 și 35 g de substanță uscată pe găină pe zi; am luat 28,5 g.</li>
+    <li><b>Sursa de paie.</b> 2.900 t pe an de paie, coji de floarea-soarelui sau tocătură lemnoasă, contractate la recoltă.</li>
+    <li><b>Distanța față de locuințe.</b> Ordinul Ministerului Sănătății 119/2014 fixează zone de protecție sanitară. Nu am putut confirma valoarea la zi pentru platforme de compost; o stabilește proiectantul cu DSP.</li>
+    <li><b>Autorizația integrată de mediu.</b> Fermele sunt instalații IED, iar platforma intră în revizuirea autorizației, cu cele mai bune tehnici disponibile din Decizia (UE) 2017/302.</li>
+    <li><b>Aprobarea sanitar-veterinară.</b> Gunoiul este subprodus de categoria 2 (Regulamentul 1069/2009). Pentru vânzare, Regulamentul 142/2011 cere 70 °C timp de 60 de minute sau un procedeu validat, Salmonella absentă în 25 g și limite pentru E. coli sau Enterococcaceae. Verifică textul în vigoare.</li>
+    <li><b>Nitrați.</b> Codul de bune practici agricole cere stocare etanșă pe perioada de interdicție și cel mult 170 kg N pe hectar pe an din îngrășăminte organice.</li>
+    <li><b>Distanțele de transport.</b> Cele două distanțe sunt calculate de mine din coordonate, în linie dreaptă.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>Surse folosite pentru verificare: <a href="https://legislation.gov.uk/eur/2011/142/annex/XI/data.htm">Regulamentul (UE) 142/2011, anexa XI</a> · <a href="https://site.extension.uga.edu/poultrytips/2022/06/manure-drying-methods-in-layer-houses/">UGA Extension, uscarea dejecțiilor pe benzi</a> · <a href="https://edepot.wur.nl/317680">Wageningen UR, dejecții de găini ouătoare</a> · <a href="https://extension.msstate.edu/publications/manure-management-commercial-layer-operations-manure-production-and-challenges">Mississippi State Extension</a></span>
+  <span>Predimensionare de concept. Nu înlocuiește proiectul tehnic, studiul geotehnic și avizele.</span>
+</footer>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+  var CAP = {tun: 8*500, mat: 8*430, store: 9400};
+  function model(p){
+    var hens = p.st + p.cd + p.iz;
+    var M = hens * p.g / 1e6, d = p.dm / 100, s = 0.10;
+    var r = Math.max(0, (0.40*(1+s) - d - 0.85*s) / (0.65 - 0.40));
+    var straw = s*M, rec = r*M, mix = M + straw + rec;
+    var dmFresh = M*d + straw*0.85, dmRec = rec*0.65, dmMix = dmFresh + dmRec;
+    var loss = 0.35*dmFresh + 0.05*dmRec;
+    var afterT = (dmMix - 0.7*loss) / 0.52;
+    var afterM = (dmMix - loss) / 0.65;
+    var product = afterM - rec;
+    var mixVol = mix / 0.65;
+    return {M: M, straw: straw, rec: rec, product: product,
+            tunNeed: mixVol * (p.dT + 4),
+            matNeed: (afterT/0.60 + afterM/0.55) / 2 * p.dM,
+            storeNeed: product / 0.55 * p.months * 30,
+            prodVol: product / 0.55};
+  }
+  window.compostModel = model;
+  function ro(v, dec){
+    var s = Number(v).toFixed(dec || 0).split(".");
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return s.join(",");
+  }
+  var $ = function(id){ return document.getElementById(id); };
+  function val(id){ var v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; }
+  function status(u){ return u <= 0.9 ? "good" : (u <= 1 ? "warn" : "crit"); }
+  function meter(id, need, cap, sub){
+    var u = need / cap, st = status(u), el = $(id);
+    el.className = "meter st-" + st;
+    el.querySelector(".pc").textContent = ro(u*100) + "% ocupat";
+    el.querySelector(".bar i").style.width = Math.min(100, u*100) + "%";
+    el.querySelector(".sub").textContent = sub;
+    el.querySelector(".top b").style.color = "var(--ink)";
+    el.querySelector(".pc").style.color = "var(--ink)";
+    return {u: u, st: st};
+  }
+  function render(){
+    var p = {st: val("f-st"), cd: val("f-cd"), iz: val("f-iz"), g: val("f-g"), dm: val("f-dm"),
+             dT: val("f-dt"), dM: val("f-dmt"), months: val("f-mo")};
+    $("o-g").textContent = ro(p.g) + " g";
+    $("o-dm").textContent = ro(p.dm) + "%";
+    $("o-dt").textContent = ro(p.dT);
+    $("o-dmt").textContent = ro(p.dM);
+    $("o-mo").textContent = ro(p.months, p.months % 1 ? 1 : 0);
+    var m = model(p);
+    var a = meter("m-tun", m.tunNeed, CAP.tun, "Necesar " + ro(m.tunNeed) + " m³, adică " + ro(m.tunNeed/500, 1) + " tuneluri din 8");
+    var b = meter("m-mat", m.matNeed, CAP.mat, "Necesar " + ro(m.matNeed) + " m³, adică " + ro(m.matNeed/430, 1) + " boxe din 8");
+    var c = meter("m-sto", m.storeNeed, CAP.store, "Necesar " + ro(m.storeNeed) + " m³; depozitul ține " + ro(CAP.store/m.prodVol) + " zile");
+    $("r-m").textContent = ro(m.M) + " t/zi";
+    $("r-p").textContent = ro(m.product*365) + " t/an";
+    $("r-s").textContent = ro(m.straw*365) + " t/an";
+    $("r-r").textContent = ro(m.rec) + " t/zi";
+    var worst = [["tunelurile", a], ["boxele de maturare", b], ["depozitul", c]].sort(function(x, y){ return y[1].u - x[1].u; })[0];
+    var st = worst[1].st, v = $("verdict");
+    v.className = "verdict st-" + st;
+    v.querySelector(".ic b").textContent = st === "good" ? "✓" : (st === "warn" ? "!" : "✕");
+    v.querySelector(".txt").textContent = st === "good" ? "Ajunge, cu rezervă" :
+      (st === "warn" ? "Ajunge la limită: " + worst[0] + " sunt aproape pline" : "Nu ajunge: " + worst[0] + " sunt depășite");
+    if (st !== "good" && worst[0] === "depozitul") {
+      v.querySelector(".txt").textContent = st === "warn" ? "Ajunge la limită: depozitul este aproape plin" : "Nu ajunge: depozitul este depășit";
+    }
+  }
+  $("calc").addEventListener("input", render);
+  $("calc").addEventListener("submit", function(e){ e.preventDefault(); });
+  render();
+
+  var tip = $("tip");
+  function show(e){
+    var t = e.currentTarget, r = t.getBoundingClientRect();
+    tip.textContent = t.getAttribute("data-tip");
+    tip.classList.add("on");
+    var w = tip.offsetWidth, x = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width/2 - w/2));
+    tip.style.left = x + "px";
+    tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + "px";
+  }
+  function hide(){ tip.classList.remove("on"); }
+  Array.prototype.forEach.call(document.querySelectorAll(".mb-seg"), function(el){
+    el.addEventListener("pointerenter", show); el.addEventListener("focus", show);
+    el.addEventListener("pointerleave", hide); el.addEventListener("blur", hide);
+  });
+  window.addEventListener("scroll", hide, {passive: true});
+})();
+</script>
+</body>
+</html>
